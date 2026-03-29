@@ -1,0 +1,42 @@
+{% extends "search/base.html" %}
+{% block title %}Scores per Query{% endblock %}
+
+{% block header_search %}{% endblock %} {# ẩn thanh search trên header #}
+
+{% block content %}
+<section class="container">
+  <h1 class="h1">Scores per Query (Top {{ top_k }})</h1>
+
+  <form class="card" method="post" enctype="multipart/form-data" style="margin-bottom:16px">
+    {% csrf_token %}
+    <div class="row">
+      <label>Queries (JSON):</label>
+      <input type="file" name="queries_file" accept=".json">
+      <div class="hint">
+        Hoặc đường dẫn:
+        <input type="text" name="queries_path" size="60" value="{{ queries_path_default }}">
+      </div>
+    </div>
+    <div class="row">
+      <button type="submit" class="btn">Xem scores</button>
+      <a class="btn" href="{% url 'evaluate_scores_csv' %}?queries_path={{ queries_path_default|urlencode }}">
+        Tải CSV (score-only)
+      </a>
+    </div>
+    {% if error %}<p class="err">{{ error }}</p>{% endif %}
+  </form>
+
+  {% if has_data %}
+    {% for block in scores_by_query %}
+      <div class="card">
+        <div class="qhead"><strong>Query:</strong> {{ block.query }}</div>
+        <pre style="white-space: pre-wrap; word-break: break-word; margin:8px 0 0">
+{{ block.scores|join:"  " }}
+        </pre>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Chưa có dữ liệu. Hãy chọn <em>queries.json</em> rồi bấm “Xem scores”.</p>
+  {% endif %}
+</section>
+{% endblock %}

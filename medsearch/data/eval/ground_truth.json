@@ -1,0 +1,36 @@
+{
+  "paracetamol 500mg": [
+    "thuoc_2353",
+    "thuoc_4849",
+    "thuoc_454",
+    "thuoc_4482",
+    "thuoc_6126",
+    "thuoc_1904",
+    "thuoc_6048",
+    "thuoc_4966",
+    "thuoc_3565",
+    "thuoc_3762"
+  ],
+  "ibuprofen giảm đau": [
+    "thuoc_6233",
+    "thuoc_6265",
+    "thuoc_5822",
+    "thuoc_4359",
+    "thuoc_6433",
+    "thuoc_2191",
+    "thuoc_4835",
+    "thuoc_3091",
+    "thuoc_5809",
+    "thuoc_5039"
+  ],
+  "vitamin C 1000mg": [
+    "thuoc_6286",
+    "thuoc_3848",
+    "thuoc_2436",
+    "thuoc_3392",
+    "thuoc_1487",
+    "thuoc_40",
+    "thuoc_4261",
+    "thuoc_295"
+  ]
+}

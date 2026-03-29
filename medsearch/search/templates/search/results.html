@@ -1,0 +1,44 @@
+{% extends "search/base.html" %}
+{% load static %}
+{% block title %}Kết quả tìm kiếm{% endblock %}
+
+{% block content %}
+<section class="container">
+  {% if q %}
+    <p class="muted">Khoảng <strong>{{ total }}</strong> kết quả cho "<strong>{{ q }}</strong>"</p>
+
+    {% if results %}
+      <ol class="results">
+        {% for r in results %}
+          <li>
+            <h2 class="title">
+              <a href="{{ r.nguon_url }}" target="_blank" rel="noopener noreferrer">
+                {{ r.ten_thuoc }}
+              </a>
+            </h2>
+            <div class="snippet">{{ r.cong_dung|safe }}</div>
+          </li>
+        {% endfor %}
+      </ol>
+
+      {% if pages > 1 %}
+        <nav class="pager">
+          {% for p in display_pages %}
+            {% if p == '...' %}
+              <span class="gap">…</span>
+            {% elif p == page %}
+              <span class="page current">{{ p }}</span>
+            {% else %}
+              <a class="page" href="?q={{ q|urlencode }}&page={{ p }}&per_page={{ per_page }}">{{ p }}</a>
+            {% endif %}
+          {% endfor %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p>Không tìm thấy kết quả phù hợp.</p>
+    {% endif %}
+  {% else %}
+    <p>Vui lòng nhập truy vấn.</p>
+  {% endif %}
+</section>
+{% endblock %}

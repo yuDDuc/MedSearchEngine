@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1 class="h1">Score-only (Similarity Cosine)</h1>
+
+  <form method="post" enctype="multipart/form-data" class="mb-4">
+    {% csrf_token %}
+    <div class="row" style="gap: 1rem; align-items: flex-end;">
+      <div class="col">
+        <label class="lbl">Upload queries.json (tùy chọn)</label>
+        <input type="file" name="queries_file" accept=".json" />
+      </div>
+      <div class="col" style="flex:1;">
+        <label class="lbl">hoặc đường dẫn queries_path</label>
+        <input type="text" name="queries_path" placeholder="{{ queries_path_default }}" class="w-100" />
+      </div>
+      <div class="col">
+        <button class="btn btn-primary">Tải queries</button>
+      </div>
+    </div>
+  </form>
+
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+  {% if has_data %}
+    <div class="mb-2" style="display:flex; gap: 0.75rem; align-items:center;">
+      <a class="btn btn-secondary" href="?download=1&top_k={{ top_k|default:50 }}">Tải CSV</a>
+      <form method="get" class="inline-form" style="display:flex; gap:.5rem; align-items:center;">
+        <label>Top-K</label>
+        <input type="number" name="top_k" min="1" max="200" value="{{ top_k|default:50 }}" style="width:80px;" />
+        <label>Per page</label>
+        <input type="number" name="per_page" min="10" max="100" value="{{ per_page|default:20 }}" style="width:80px;" />
+        <input type="hidden" name="page" value="1" />
+        <button class="btn">Áp dụng</button>
+      </form>
+      <span class="muted">Queries: {{ queries_count }} | Tổng dòng: {{ total }}</span>
+    </div>
+
+    <div class="table-wrap" style="overflow:auto;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th><th>Query</th><th>Rank</th><th>Doc ID</th><th>Title</th><th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td class="mono">{{ r.query }}</td>
+            <td>{{ r.rank }}</td>
+            <td class="mono">{{ r.doc_id }}</td>
+            <td>{{ r.title }}</td>
+            <td>{{ r.score }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pages > 1 %}
+    <div class="pagination" style="margin-top:1rem;">
+      {% for p in display_pages %}
+        {% if p == "..." %}
+          <span class="dots">…</span>
+        {% elif p == page %}
+          <span class="page current">{{ p }}</span>
+        {% else %}
+          <a class="page" href="?page={{ p }}&per_page={{ per_page }}&top_k={{ top_k|default:50 }}">{{ p }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% else %}
+    <p>Hãy tải/nhập <code>queries.json</code> hoặc dùng mặc định tại: <code>{{ queries_path_default }}</code>.</p>
+  {% endif %}
+</div>
+
+<style>
+  .card { padding: 1.25rem; border-radius: 1rem; background: var(--card-bg, #111); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+  .h1 { margin: 0 0 1rem 0; font-size: 1.4rem; }
+  .btn { padding: .5rem .75rem; border-radius: .6rem; border: 1px solid #555; background: transparent; color: inherit; cursor: pointer; }
+  .btn-primary { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  .btn-secondary { background: #6b7280; border-color: #6b7280; color: #fff; }
+  .lbl { display:block; margin-bottom:.25rem; opacity:.8; font-size:.9rem; }
+  .w-100 { width: 100%; }
+  .table { width: 100%; border-collapse: collapse; }
+  .table th, .table td { padding: .5rem .6rem; border-bottom: 1px solid #333; text-align: left; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+  .err { color: #ef4444; }
+  .muted { opacity: .75; }
+  .page { display:inline-block; padding: .35rem .6rem; border: 1px solid #444; border-radius: .5rem; margin-right: .25rem; }
+  .page.current { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  .dots { padding: .35rem .6rem; }
+  .row { display:flex; flex-wrap:wrap; }
+  .col { min-width: 200px; }
+</style>
+{% endblock %}
